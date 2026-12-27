@@ -4776,7 +4776,7 @@
       <div class="dscroll dbody">
         <div class="dcard">
           <div class="dfield-value">CATJEE Teach Desk</div>
-          <div class="dnote">Version 15.59 · updated 27 Dec 2026</div>
+          <div class="dnote">Version 15.60 · updated 27 Dec 2026</div>
           <p class="dtext" style="margin:10px 0 0;">A daily activity tracker built for CATJEE's teachers and admin team.</p>
         </div>
         <div class="dcard" style="display:flex; gap:10px; align-items:flex-start;">
@@ -6735,13 +6735,19 @@
     }
     return t;
   }
+  // ---------- CATJEE logo on picture reports (follows Settings > Logo on reports) ----------
+  const REP_LOGO = { im: null };
+  function repLogoImg() { try { if (!REP_LOGO.im) { const src = (document.querySelector('.brand .lockup-light') || {}).src || ''; if (!src) return null; const im = new Image(); im.src = src; REP_LOGO.im = im; } const im = REP_LOGO.im; return im.complete && im.naturalWidth ? im : null; } catch (e) { return null; } }
+  function repLogoRow(x, bx, by, rh, bar, pad) { if (state.repLogo === false) return 0; const im = repLogoImg(); if (!im) return 0; const h = Math.max(14, Math.round((rh - bar) * 0.72)); const w = h * im.naturalWidth / im.naturalHeight; x.drawImage(im, bx + pad, by + ((rh - bar) - h) / 2, w, h); return pad + w; }
+  const repBar = (def) => (state.repLogo === false ? def : '#F00200');
+  try { repLogoImg(); } catch (e) { /* warm up */ }
   function selfSubCanvas(D, r) {
     const rows = D.subList; const W = 760; const hT = 34; const hR = 30; const SC = 2; const H = hT * 2 + 30 + Math.max(rows.length, 1) * hR + 44;
     const cv = document.createElement('canvas'); cv.width = W * SC; cv.height = H * SC; const x = cv.getContext('2d'); x.scale(SC, SC); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
     const box = (bx, by, bw, bh, fill) => { x.fillStyle = fill; x.fillRect(bx, by, bw, bh); x.strokeStyle = '#E1E1E5'; x.lineWidth = 1; x.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh); };
     const tx = (t, ax, ay, size, bold, color, align, maxW) => { x.fillStyle = color || '#111'; x.textAlign = align || 'left'; x.textBaseline = 'middle'; let f = size; x.font = `${bold ? '700 ' : ''}${f}px Calibri, Arial, sans-serif`; while (maxW && x.measureText(t).width > maxW && f > 8) { f -= 1; x.font = `${bold ? '700 ' : ''}${f}px Calibri, Arial, sans-serif`; } x.fillText(t, ax, ay); };
     let y = 1;
-    box(1, y, W - 2, hT, '#fff'); tx('My Substitute Classes', W / 2, y + hT / 2, 19, true, '#171717', 'center'); x.fillStyle = '#F59E0B'; x.fillRect(1, y + hT - 3, W - 2, 3); y += hT;
+    box(1, y, W - 2, hT, '#fff'); const lgw = repLogoRow(x, 1, y, hT, 3, 8); tx('My Substitute Classes', W / 2, y + hT / 2, 19, true, '#171717', 'center', lgw ? W - 2 * (lgw + 12) : 0); x.fillStyle = repBar('#F59E0B'); x.fillRect(1, y + hT - 3, W - 2, 3); y += hT;
     box(1, y, W - 2, hT, '#FFF8E8'); tx(`${(state.user && state.user.name) || ''}   ${r.mode === 'day' ? subDayDateText(r.from) : (r.mode === 'month' ? repMonthFull(r.from) : repRangeFull(r.from, r.to))}`, W / 2, y + hT / 2, 16, true, '#6B5A3A', 'center'); y += hT;
     const X = [1, 120, 240, 420, 640]; const Wc = [119, 120, 180, 220, W - 2 - 640];
     ['Date', 'Class', 'Time', 'In place of', 'Counted'].forEach((h, i) => { box(X[i], y, Wc[i], 30, '#FFF1D6'); tx(h, X[i] + Wc[i] / 2, y + 15, 13, true, '#000', 'center'); }); y += 30;
@@ -11325,7 +11331,7 @@ document.querySelectorAll('[data-preview-principal]').forEach((b) => b.addEventL
     const cv = document.createElement('canvas'); const sc = 2; cv.width = W * sc; cv.height = H * sc; const x = cv.getContext('2d'); x.scale(sc, sc); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
     const box = (bx, by, bw, bh, fill) => { x.fillStyle = fill; x.fillRect(bx, by, bw, bh); x.strokeStyle = '#E1E1E5'; x.lineWidth = 1.2; x.strokeRect(bx + 0.75, by + 0.75, bw - 1.5, bh - 1.5); };
     const tx = (str, cx, cy, size, bold, maxW, col) => { x.fillStyle = col || '#000'; let f = size; x.font = fnt(f, bold); x.textAlign = 'center'; x.textBaseline = 'middle'; while (maxW && x.measureText(str).width > maxW && f > 10) { f -= 1; x.font = fnt(f, bold); } x.fillText(str, cx, cy); };
-    box(0, 0, W, hT, '#fff'); x.fillStyle = '#EEF5DF'; x.fillRect(1, 62, W - 2, hT - 66); tx(M.t1, W / 2, 36, 32, true, W - 40, '#171717'); tx(M.t2, W / 2, 88, 27, true, W - 40, '#3F6212'); x.fillStyle = '#65A30D'; x.fillRect(1, hT - 4, W - 2, 4);
+    box(0, 0, W, hT, '#fff'); x.fillStyle = '#EEF5DF'; x.fillRect(1, 62, W - 2, hT - 66); const lgw = repLogoRow(x, 0, 0, 66, 4, 24); tx(M.t1, W / 2, 36, 32, true, lgw ? W - 2 * (lgw + 16) : W - 40, '#171717'); tx(M.t2, W / 2, 88, 27, true, W - 40, '#3F6212'); x.fillStyle = repBar('#65A30D'); x.fillRect(1, hT - 4, W - 2, 4);
     let y = hT; cols.forEach((c) => { box(c.x, y, c.w, hH, '#E3EFC9'); tx(c.t, c.x + c.w / 2, y + hH / 2, 26, true, c.w - 12, '#000'); }); y += hH;
     if (!laid.length) { box(0, y, W, one, '#fff'); tx('No deliverable recorded', W / 2, y + one / 2, 27, true); return cv; }
     laid.forEach((q) => { if (q.hdr) { box(0, y, W, q.h, '#EEF5DF'); tx(q.r.hdr, W / 2, y + q.h / 2, 27, true, W - 40, '#3F6212'); y += q.h; return; } cols.forEach((c, i) => { box(c.x, y, c.w, q.h, '#fff'); const cx = c.x + c.w / 2; const g = q.cs[i]; const n = g.lines.length; const lh = g.size * 1.25; g.lines.forEach((ln, k) => { tx(ln, cx, y + q.h / 2 + (k - (n - 1) / 2) * lh, g.size, c.k !== 'sh', 0, g.col); }); }); y += q.h; });
@@ -11700,7 +11706,7 @@ document.querySelectorAll('[data-preview-principal]').forEach((b) => b.addEventL
     const cv = document.createElement('canvas'); const sc = 2; cv.width = W * sc; cv.height = Math.ceil(H * sc); const x = cv.getContext('2d'); x.scale(sc, sc); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
     const box = (bx, by, bw, bh, fill) => { x.fillStyle = fill; x.fillRect(bx, by, bw, bh); x.strokeStyle = '#DADDE3'; x.lineWidth = 1.2; x.strokeRect(bx + 0.6, by + 0.6, bw - 1.2, bh - 1.2); };
     const tx = (s, cx, cy, size, bold, maxW, col, al) => { x.fillStyle = col || '#171717'; let f = size; x.font = fnt(f, bold); x.textAlign = al || 'center'; x.textBaseline = 'middle'; while (maxW && x.measureText(String(s)).width > maxW && f > 12) { f -= 1; x.font = fnt(f, bold); } x.fillText(String(s), cx, cy); };
-    if (logo) { const lw = 300; const lh = logo.height * lw / logo.width; x.drawImage(logo, pad, 18, lw, Math.min(lh, 70)); }
+    if (logo && state.repLogo !== false) { const lw = 300; const lh = logo.height * lw / logo.width; x.drawImage(logo, pad, 18, lw, Math.min(lh, 70)); }
     tx('DOUBT CLEARING REPORT', W / 2, 58, 40, true, W - 640, '#171717'); tx(`Doubts asked ${dbtRangeTxt(M.g)}`, W / 2, 104, 26, false, W - 100, '#4A5568'); tx(`Report Date: ${dbtDmyLong(M.today)}`, W - pad, 40, 22, false, 330, '#4A5568', 'right');
     x.fillStyle = '#E63946'; x.fillRect(pad, hHead - 14, iw, 4); let y = hHead + 6;
     blocks.forEach((b) => {
@@ -15029,7 +15035,7 @@ Rules:
     const cellPts = (c) => { const sub = c.s || 0; if (!sub) return [{ s: trepFmt(c.v) }]; const reg = trepHalf(c.v - sub); return [{ s: reg > 0 ? `${trepFmt(reg)} ` : '' }, { s: `+${reg > 0 ? ' ' : ''}${trepFmt(sub)}`, c: RED }]; };
     const totPts = (total, sub) => sub ? [{ s: `${trepFmt(trepHalf(total - sub)) || '0'} ` }, { s: `+ ${trepFmt(sub)}`, c: RED }, { s: ` = ${trepFmt(total)}` }] : [{ s: trepFmt(total) || '' }];
     let y = 1;
-    box(1, y, W - 2, hT, '#fff'); tx(trepTitleText(), W / 2, y + hT / 2, 20, true, 'center', 0, '#171717'); x.fillStyle = '#E63946'; x.fillRect(1, y + hT - 3, W - 2, 3); y += hT;
+    box(1, y, W - 2, hT, '#fff'); const lgw = repLogoRow(x, 1, y, hT, 3, 8); tx(trepTitleText(), W / 2, y + hT / 2, 20, true, 'center', lgw ? W - 2 * (lgw + 12) : 0, '#171717'); x.fillStyle = repBar('#E63946'); x.fillRect(1, y + hT - 3, W - 2, 3); y += hT;
   box(1, y, W - 2, hT, '#FFF5F6'); tx(`${trepPer()}: ${trepTitle()}`, W / 2, y + hT / 2, 18, true, 'center', 0, '#5A5A60'); y += hT;
   const x0 = 1 + wSN + wName; const cx = (i) => x0 + wC * i;
   box(1, y, wSN, hH + hS, TREP_TINT.plain[0]); tx('S.N', 1 + wSN / 2, y + (hH + hS) / 2, 13, true);
@@ -15183,7 +15189,7 @@ Rules:
     const box = (bx, by, bw, bh, fill) => { x.fillStyle = fill; x.fillRect(bx, by, bw, bh); x.strokeStyle = '#E1E1E5'; x.lineWidth = 1.2; x.strokeRect(bx + 0.75, by + 0.75, bw - 1.5, bh - 1.5); };
     const tx = (s, cx, cy, size, bold, align, maxW, col) => { x.fillStyle = col || '#000'; let f = size; x.font = `${bold ? '700 ' : ''}${f}px Calibri, Arial, sans-serif`; x.textAlign = align || 'center'; x.textBaseline = 'middle'; while (maxW && x.measureText(s).width > maxW && f > 10) { f -= 1; x.font = `${bold ? '700 ' : ''}${f}px Calibri, Arial, sans-serif`; } x.fillText(s, cx, cy); };
     const w1 = 560; const w2 = 190; const w3 = W - w1 - w2;
-    box(0, 0, W, hT, '#fff'); x.fillStyle = '#FFF8E8'; x.fillRect(1, 62, W - 2, hT - 66); tx(`${SUB_SES[ses]} Batches · Substitute Class Report`, W / 2, 36, 34, true, 'center', 0, '#171717'); tx(subDayDateText(d), W / 2, 88, 28, true, 'center', 0, '#6B5A3A'); x.fillStyle = '#F59E0B'; x.fillRect(1, hT - 4, W - 2, 4);
+    box(0, 0, W, hT, '#fff'); x.fillStyle = '#FFF8E8'; x.fillRect(1, 62, W - 2, hT - 66); const lgw = repLogoRow(x, 0, 0, 66, 4, 24); tx(`${SUB_SES[ses]} Batches · Substitute Class Report`, W / 2, 36, 34, true, 'center', lgw ? W - 2 * (lgw + 16) : 0, '#171717'); tx(subDayDateText(d), W / 2, 88, 28, true, 'center', 0, '#6B5A3A'); x.fillStyle = repBar('#F59E0B'); x.fillRect(1, hT - 4, W - 2, 4);
     let y = hT; box(0, y, w1, hH, '#FFF1D6'); tx('Faculty Name', w1 / 2, y + hH / 2, 24, true); box(w1, y, w2, hH, '#FFF1D6'); tx('Class', w1 + w2 / 2, y + hH / 2, 24, true); box(w1 + w2, y, w3, hH, '#FFF1D6'); tx('Class Time', w1 + w2 + w3 / 2, y + hH / 2, 24, true); y += hH;
     if (!rows.length) { box(0, y, W, hR, '#fff'); tx('No substitute classes', W / 2, y + hR / 2, 26, false); return cv; }
     rows.forEach((r) => {
@@ -18834,7 +18840,7 @@ document.getElementById('navReports').addEventListener('click', () => switchTab(
     const box = (bx, by, bw, bh, fill, stroke) => { x.fillStyle = fill; x.fillRect(bx, by, bw, bh); if (stroke !== false) { x.strokeStyle = '#E1E1E5'; x.lineWidth = 1; x.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh); } };
     const tx = (t, tx0, ty, size, bold, color, align, maxW) => { x.fillStyle = color || '#111'; x.textAlign = align || 'left'; x.textBaseline = 'middle'; let f = size; x.font = `${bold ? '700 ' : ''}${f}px Calibri, Arial, sans-serif`; while (maxW && x.measureText(t).width > maxW && f > 8) { f -= 1; x.font = `${bold ? '700 ' : ''}${f}px Calibri, Arial, sans-serif`; } x.fillText(t, tx0, ty); };
     let y = 1;
-    box(1, y, W - 2, hT, '#fff'); tx(m.title || (m.view === 'teacher' ? 'Invigilation Duty · Teacher-wise' : 'Invigilation Duty Report'), W / 2, y + hT / 2, 19, true, '#171717', 'center'); x.fillStyle = '#6366F1'; x.fillRect(1, y + hT - 3, W - 2, 3); y += hT;
+    box(1, y, W - 2, hT, '#fff'); const lgw = repLogoRow(x, 1, y, hT, 3, 8); tx(m.title || (m.view === 'teacher' ? 'Invigilation Duty · Teacher-wise' : 'Invigilation Duty Report'), W / 2, y + hT / 2, 19, true, '#171717', 'center', lgw ? W - 2 * (lgw + 12) : 0); x.fillStyle = repBar('#6366F1'); x.fillRect(1, y + hT - 3, W - 2, 3); y += hT;
     box(1, y, W - 2, hT, '#F1F2FF'); tx([m.sp.period.replace(/^(Date|Week|Month): /, ''), m.wingLabel, m.sessLabel].filter(Boolean).join(' · '), W / 2, y + hT / 2, 15, true, '#4A4D7A', 'center', W - 20); y += hT + 12;
     if (m.view === 'sheet') {
       if (!m.days.length) { tx('No invigilation duty in this period.', W / 2, y + 22, 16, false, '#444', 'center'); return cv; }
@@ -19088,7 +19094,7 @@ document.getElementById('navReports').addEventListener('click', () => switchTab(
     const fnt = (size, bold) => `${bold ? '700 ' : ''}${size}px Calibri, Arial, sans-serif`;
     const tx = (str, cx, cy, size, bold, maxW, col) => { x.fillStyle = col || '#000'; let f = size; x.font = fnt(f, bold); x.textAlign = 'center'; x.textBaseline = 'middle'; while (maxW && x.measureText(str).width > maxW && f > 10) { f -= 1; x.font = fnt(f, bold); } x.fillText(str, cx, cy); };
     const wrap = (str, maxW, size, bold) => { x.font = fnt(size, bold); const words = String(str).split(' '); const lines = []; let cur = ''; words.forEach((w2) => { const t = cur ? cur + ' ' + w2 : w2; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w2; } else cur = t; }); if (cur) lines.push(cur); return lines; };
-    box(0, 0, W, hT, '#fff'); x.fillStyle = '#F5F0FF'; x.fillRect(1, 62, W - 2, hT - 66); tx(M.t1, W / 2, 36, 30, true, W - 40, '#171717'); tx(M.t2, W / 2, 88, 28, true, W - 40, '#4B3F72'); x.fillStyle = '#7C3AED'; x.fillRect(1, hT - 4, W - 2, 4);
+    box(0, 0, W, hT, '#fff'); x.fillStyle = '#F5F0FF'; x.fillRect(1, 62, W - 2, hT - 66); const lgw = repLogoRow(x, 0, 0, 66, 4, 24); tx(M.t1, W / 2, 36, 30, true, lgw ? W - 2 * (lgw + 16) : W - 40, '#171717'); tx(M.t2, W / 2, 88, 28, true, W - 40, '#4B3F72'); x.fillStyle = repBar('#7C3AED'); x.fillRect(1, hT - 4, W - 2, 4);
     let y = hT;
     cols.forEach((c) => { box(c.x, y, c.w, hH, c.k === 'dl' ? '#FCE6E9' : '#F0EAFF'); const red = c.k === 'dl'; const L = wrap(c.t, c.w - 16, 24, true); const lh = 30; L.forEach((ln, i) => tx(ln, c.x + c.w / 2, y + hH / 2 + (i - (L.length - 1) / 2) * lh, 24, true, c.w - 12, red ? '#D40000' : '#000')); });
     y += hH;
@@ -19293,7 +19299,7 @@ document.getElementById('navReports').addEventListener('click', () => switchTab(
     const box = (bx, by, bw, bh, fill, stroke) => { x.fillStyle = fill; x.fillRect(bx, by, bw, bh); if (stroke !== false) { x.strokeStyle = '#E1E1E5'; x.lineWidth = 1; x.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh); } };
     const tx = (t, tx0, ty, size, bold, color, align, maxW) => { x.fillStyle = color || '#111'; x.textAlign = align || 'left'; x.textBaseline = 'middle'; let f = size; x.font = `${bold ? '700 ' : ''}${f}px Calibri, Arial, sans-serif`; while (maxW && x.measureText(t).width > maxW && f > 8) { f -= 1; x.font = `${bold ? '700 ' : ''}${f}px Calibri, Arial, sans-serif`; } x.fillText(t, tx0, ty); };
     let y = 1;
-    box(1, y, W - 2, hT, '#fff'); tx('Attendance Report', W / 2, y + hT / 2, 19, true, '#171717', 'center'); x.fillStyle = '#16A34A'; x.fillRect(1, y + hT - 3, W - 2, 3); y += hT;
+    box(1, y, W - 2, hT, '#fff'); const lgw = repLogoRow(x, 1, y, hT, 3, 8); tx('Attendance Report', W / 2, y + hT / 2, 19, true, '#171717', 'center', lgw ? W - 2 * (lgw + 12) : 0); x.fillStyle = repBar('#16A34A'); x.fillRect(1, y + hT - 3, W - 2, 3); y += hT;
     box(1, y, W - 2, hT, '#F1FAF4'); tx(period || '', W / 2, y + hT / 2, 16, true, '#4B5A50', 'center'); y += hT;
     if (one) { box(1, y, W - 2, 30, '#FFFFFF'); tx(nameOfU(tid), 14, y + 15, 16, true); y += 30; }
     const RED = '#B91C1C', AMB = '#92400E', GRY = '#6B7280';
