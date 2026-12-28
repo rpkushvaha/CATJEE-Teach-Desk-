@@ -4776,7 +4776,7 @@
       <div class="dscroll dbody">
         <div class="dcard">
           <div class="dfield-value">CATJEE Teach Desk</div>
-          <div class="dnote">Version 15.60 · updated 27 Dec 2026</div>
+          <div class="dnote">Version 15.61 · updated 28 Dec 2026</div>
           <p class="dtext" style="margin:10px 0 0;">A daily activity tracker built for CATJEE's teachers and admin team.</p>
         </div>
         <div class="dcard" style="display:flex; gap:10px; align-items:flex-start;">
@@ -6738,16 +6738,19 @@
   // ---------- CATJEE logo on picture reports (follows Settings > Logo on reports) ----------
   const REP_LOGO = { im: null };
   function repLogoImg() { try { if (!REP_LOGO.im) { const src = (document.querySelector('.brand .lockup-light') || {}).src || ''; if (!src) return null; const im = new Image(); im.src = src; REP_LOGO.im = im; } const im = REP_LOGO.im; return im.complete && im.naturalWidth ? im : null; } catch (e) { return null; } }
-  function repLogoRow(x, bx, by, rh, bar, pad) { if (state.repLogo === false) return 0; const im = repLogoImg(); if (!im) return 0; const h = Math.max(14, Math.round((rh - bar) * 0.72)); const w = h * im.naturalWidth / im.naturalHeight; x.drawImage(im, bx + pad, by + ((rh - bar) - h) / 2, w, h); return pad + w; }
+  const repLogoH = (W) => Math.max(30, Math.min(54, Math.round(W * 0.04)));
+  const repTitleH = (W, base) => (state.repLogo === false ? base : Math.max(base, Math.round(repLogoH(W) / 0.8) + 3));
+  const repTitleSz = (W, base) => (state.repLogo === false ? base : Math.max(base, Math.round(W * 0.022)));
+  function repLogoRow(x, bx, by, rh, bar, pad) { if (state.repLogo === false) return 0; const im = repLogoImg(); if (!im) return 0; const h = Math.max(14, Math.round((rh - bar) * 0.8)); const w = h * im.naturalWidth / im.naturalHeight; x.drawImage(im, bx + pad, by + ((rh - bar) - h) / 2, w, h); return pad + w; }
   const repBar = (def) => (state.repLogo === false ? def : '#F00200');
   try { repLogoImg(); } catch (e) { /* warm up */ }
   function selfSubCanvas(D, r) {
-    const rows = D.subList; const W = 760; const hT = 34; const hR = 30; const SC = 2; const H = hT * 2 + 30 + Math.max(rows.length, 1) * hR + 44;
+    const rows = D.subList; const W = 760; const hT = 34; const hR = 30; const SC = 2; const hTT = repTitleH(W, hT); const H = hT * 2 + (hTT - hT) + 30 + Math.max(rows.length, 1) * hR + 44;
     const cv = document.createElement('canvas'); cv.width = W * SC; cv.height = H * SC; const x = cv.getContext('2d'); x.scale(SC, SC); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
     const box = (bx, by, bw, bh, fill) => { x.fillStyle = fill; x.fillRect(bx, by, bw, bh); x.strokeStyle = '#E1E1E5'; x.lineWidth = 1; x.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh); };
     const tx = (t, ax, ay, size, bold, color, align, maxW) => { x.fillStyle = color || '#111'; x.textAlign = align || 'left'; x.textBaseline = 'middle'; let f = size; x.font = `${bold ? '700 ' : ''}${f}px Calibri, Arial, sans-serif`; while (maxW && x.measureText(t).width > maxW && f > 8) { f -= 1; x.font = `${bold ? '700 ' : ''}${f}px Calibri, Arial, sans-serif`; } x.fillText(t, ax, ay); };
     let y = 1;
-    box(1, y, W - 2, hT, '#fff'); const lgw = repLogoRow(x, 1, y, hT, 3, 8); tx('My Substitute Classes', W / 2, y + hT / 2, 19, true, '#171717', 'center', lgw ? W - 2 * (lgw + 12) : 0); x.fillStyle = repBar('#F59E0B'); x.fillRect(1, y + hT - 3, W - 2, 3); y += hT;
+    box(1, y, W - 2, hTT, '#fff'); const lgw = repLogoRow(x, 1, y, hTT, 3, 10); tx('My Substitute Classes', W / 2, y + (hTT - 3) / 2, repTitleSz(W, 19), true, '#171717', 'center', lgw ? W - 2 * (lgw + 12) : 0); x.fillStyle = repBar('#F59E0B'); x.fillRect(1, y + hTT - 3, W - 2, 3); y += hTT;
     box(1, y, W - 2, hT, '#FFF8E8'); tx(`${(state.user && state.user.name) || ''}   ${r.mode === 'day' ? subDayDateText(r.from) : (r.mode === 'month' ? repMonthFull(r.from) : repRangeFull(r.from, r.to))}`, W / 2, y + hT / 2, 16, true, '#6B5A3A', 'center'); y += hT;
     const X = [1, 120, 240, 420, 640]; const Wc = [119, 120, 180, 220, W - 2 - 640];
     ['Date', 'Class', 'Time', 'In place of', 'Counted'].forEach((h, i) => { box(X[i], y, Wc[i], 30, '#FFF1D6'); tx(h, X[i] + Wc[i] / 2, y + 15, 13, true, '#000', 'center'); }); y += 30;
@@ -15019,7 +15022,7 @@ Rules:
     const wrapLab = (label, fits) => { const words = String(label).split(/\s+/).filter(Boolean); const out = []; let cur = ''; words.forEach((w) => { const t = cur ? cur + ' ' + w : w; if (!cur || fits(t)) cur = t; else { out.push(cur); cur = w; } }); if (cur) out.push(cur); return out; };
     const mcx = document.createElement('canvas').getContext('2d'); mcx.font = '700 13px Calibri, Arial, sans-serif';
     const labLines = T.cols.map((c) => wrapLab(c.label, (t) => mcx.measureText(t).width <= wC - 10));
-    const hT = 36, hH = 28, hR = 26; const hS = Math.max(hH, Math.max(1, ...labLines.map((l) => l.length)) * 16 + 10); const H = hT * 2 + hH + hS + hR * (T.list.length + 1) + 2;
+    const hT = 36, hH = 28, hR = 26; const hTT = repTitleH(W, hT); const hS = Math.max(hH, Math.max(1, ...labLines.map((l) => l.length)) * 16 + 10); const H = hT * 2 + (hTT - hT) + hH + hS + hR * (T.list.length + 1) + 2;
     const cv = document.createElement('canvas'); const sc = 2; cv.width = W * sc; cv.height = H * sc;
     const x = cv.getContext('2d'); x.scale(sc, sc); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
     const box = (bx, by, bw, bh, fill) => { x.fillStyle = fill; x.fillRect(bx, by, bw, bh); x.strokeStyle = '#E1E1E5'; x.lineWidth = 1; x.strokeRect(bx + 0.5, by + 0.5, bw, bh); };
@@ -15035,7 +15038,7 @@ Rules:
     const cellPts = (c) => { const sub = c.s || 0; if (!sub) return [{ s: trepFmt(c.v) }]; const reg = trepHalf(c.v - sub); return [{ s: reg > 0 ? `${trepFmt(reg)} ` : '' }, { s: `+${reg > 0 ? ' ' : ''}${trepFmt(sub)}`, c: RED }]; };
     const totPts = (total, sub) => sub ? [{ s: `${trepFmt(trepHalf(total - sub)) || '0'} ` }, { s: `+ ${trepFmt(sub)}`, c: RED }, { s: ` = ${trepFmt(total)}` }] : [{ s: trepFmt(total) || '' }];
     let y = 1;
-    box(1, y, W - 2, hT, '#fff'); const lgw = repLogoRow(x, 1, y, hT, 3, 8); tx(trepTitleText(), W / 2, y + hT / 2, 20, true, 'center', lgw ? W - 2 * (lgw + 12) : 0, '#171717'); x.fillStyle = repBar('#E63946'); x.fillRect(1, y + hT - 3, W - 2, 3); y += hT;
+    box(1, y, W - 2, hTT, '#fff'); const lgw = repLogoRow(x, 1, y, hTT, 3, 10); tx(trepTitleText(), W / 2, y + (hTT - 3) / 2, repTitleSz(W, 20), true, 'center', lgw ? W - 2 * (lgw + 12) : 0, '#171717'); x.fillStyle = repBar('#E63946'); x.fillRect(1, y + hTT - 3, W - 2, 3); y += hTT;
   box(1, y, W - 2, hT, '#FFF5F6'); tx(`${trepPer()}: ${trepTitle()}`, W / 2, y + hT / 2, 18, true, 'center', 0, '#5A5A60'); y += hT;
   const x0 = 1 + wSN + wName; const cx = (i) => x0 + wC * i;
   box(1, y, wSN, hH + hS, TREP_TINT.plain[0]); tx('S.N', 1 + wSN / 2, y + (hH + hS) / 2, 13, true);
@@ -18829,9 +18832,9 @@ document.getElementById('navReports').addEventListener('click', () => switchTab(
     return { sp, rows, days: dutyDays(rows), people: dutyPeople(rows), wingLabel, sessLabel, view: state.duty.view };
   }
   function dutyCanvas(m) {
-    const W = 760, SC = 2, hT = 34, hD = 28, hE = 26, hR = 24;
+    const W = 760, SC = 2, hT = 34, hD = 28, hE = 26, hR = 24; const hTT = repTitleH(W, hT);
     const trunc = (t) => String(t == null ? '' : t);
-    let H = hT * 2 + 14;
+    let H = hT * 2 + (hTT - hT) + 14;
     if (m.view === 'sheet') { m.days.forEach((d) => { H += hD + 8; d.exams.forEach((ex) => { H += hE + 4; ex.rooms.forEach((rm) => { H += hR + rm.lines.length * hR + 6; }); }); }); if (!m.days.length) H += 50; }
     else H += hR * (m.people.length + 1) + 6;
     H += 12;
@@ -18840,7 +18843,7 @@ document.getElementById('navReports').addEventListener('click', () => switchTab(
     const box = (bx, by, bw, bh, fill, stroke) => { x.fillStyle = fill; x.fillRect(bx, by, bw, bh); if (stroke !== false) { x.strokeStyle = '#E1E1E5'; x.lineWidth = 1; x.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh); } };
     const tx = (t, tx0, ty, size, bold, color, align, maxW) => { x.fillStyle = color || '#111'; x.textAlign = align || 'left'; x.textBaseline = 'middle'; let f = size; x.font = `${bold ? '700 ' : ''}${f}px Calibri, Arial, sans-serif`; while (maxW && x.measureText(t).width > maxW && f > 8) { f -= 1; x.font = `${bold ? '700 ' : ''}${f}px Calibri, Arial, sans-serif`; } x.fillText(t, tx0, ty); };
     let y = 1;
-    box(1, y, W - 2, hT, '#fff'); const lgw = repLogoRow(x, 1, y, hT, 3, 8); tx(m.title || (m.view === 'teacher' ? 'Invigilation Duty · Teacher-wise' : 'Invigilation Duty Report'), W / 2, y + hT / 2, 19, true, '#171717', 'center', lgw ? W - 2 * (lgw + 12) : 0); x.fillStyle = repBar('#6366F1'); x.fillRect(1, y + hT - 3, W - 2, 3); y += hT;
+    box(1, y, W - 2, hTT, '#fff'); const lgw = repLogoRow(x, 1, y, hTT, 3, 10); tx(m.title || (m.view === 'teacher' ? 'Invigilation Duty · Teacher-wise' : 'Invigilation Duty Report'), W / 2, y + (hTT - 3) / 2, repTitleSz(W, 19), true, '#171717', 'center', lgw ? W - 2 * (lgw + 12) : 0); x.fillStyle = repBar('#6366F1'); x.fillRect(1, y + hTT - 3, W - 2, 3); y += hTT;
     box(1, y, W - 2, hT, '#F1F2FF'); tx([m.sp.period.replace(/^(Date|Week|Month): /, ''), m.wingLabel, m.sessLabel].filter(Boolean).join(' · '), W / 2, y + hT / 2, 15, true, '#4A4D7A', 'center', W - 20); y += hT + 12;
     if (m.view === 'sheet') {
       if (!m.days.length) { tx('No invigilation duty in this period.', W / 2, y + 22, 16, false, '#444', 'center'); return cv; }
@@ -19291,15 +19294,15 @@ document.getElementById('navReports').addEventListener('click', () => switchTab(
   // Attendance as a picture (same colours as the Class count picture): one teacher day by day, or a register for all
   function attCanvas(rows, tid, period, nameOfU, forAdmin, sesTxt, hmm) {
     const one = !!tid; const r0 = rows[0] || { days: [] };
-    const W = 760, hT = 34, hR = 26; const SC = 2;
+    const W = 760, hT = 34, hR = 26; const SC = 2; const hTT = repTitleH(W, hT);
     const lines = one ? r0.days.reduce((n, d) => n + attRowLines(d), 0) : rows.length;
-    const H = hT * 2 + (one ? 30 : 0) + 30 + lines * hR + 64 + 12;
+    const H = hT * 2 + (hTT - hT) + (one ? 30 : 0) + 30 + lines * hR + 64 + 12;
     const cv = document.createElement('canvas'); cv.width = W * SC; cv.height = H * SC;
     const x = cv.getContext('2d'); x.scale(SC, SC); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
     const box = (bx, by, bw, bh, fill, stroke) => { x.fillStyle = fill; x.fillRect(bx, by, bw, bh); if (stroke !== false) { x.strokeStyle = '#E1E1E5'; x.lineWidth = 1; x.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh); } };
     const tx = (t, tx0, ty, size, bold, color, align, maxW) => { x.fillStyle = color || '#111'; x.textAlign = align || 'left'; x.textBaseline = 'middle'; let f = size; x.font = `${bold ? '700 ' : ''}${f}px Calibri, Arial, sans-serif`; while (maxW && x.measureText(t).width > maxW && f > 8) { f -= 1; x.font = `${bold ? '700 ' : ''}${f}px Calibri, Arial, sans-serif`; } x.fillText(t, tx0, ty); };
     let y = 1;
-    box(1, y, W - 2, hT, '#fff'); const lgw = repLogoRow(x, 1, y, hT, 3, 8); tx('Attendance Report', W / 2, y + hT / 2, 19, true, '#171717', 'center', lgw ? W - 2 * (lgw + 12) : 0); x.fillStyle = repBar('#16A34A'); x.fillRect(1, y + hT - 3, W - 2, 3); y += hT;
+    box(1, y, W - 2, hTT, '#fff'); const lgw = repLogoRow(x, 1, y, hTT, 3, 10); tx('Attendance Report', W / 2, y + (hTT - 3) / 2, repTitleSz(W, 19), true, '#171717', 'center', lgw ? W - 2 * (lgw + 12) : 0); x.fillStyle = repBar('#16A34A'); x.fillRect(1, y + hTT - 3, W - 2, 3); y += hTT;
     box(1, y, W - 2, hT, '#F1FAF4'); tx(period || '', W / 2, y + hT / 2, 16, true, '#4B5A50', 'center'); y += hT;
     if (one) { box(1, y, W - 2, 30, '#FFFFFF'); tx(nameOfU(tid), 14, y + 15, 16, true); y += 30; }
     const RED = '#B91C1C', AMB = '#92400E', GRY = '#6B7280';
