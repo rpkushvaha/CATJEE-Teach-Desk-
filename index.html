@@ -4279,11 +4279,6 @@
         <div class="admin-sub" style="margin:0;">Show the CATJEE Teach Desk logo at the top of every PDF report.</div>
         <div id="repLogoBody"></div>
       </div>
-  <div class="panel set-acc admin-only" id="adminWaLogoPanel" data-atab="settings">
-        <div class="panel-title"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.2-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>Logo with WhatsApp report</div>
-        <div class="admin-sub" style="margin:0;">Send the Daily Activity Report with the CATJEE Teach Desk logo on top.</div>
-        <div id="waLogoBody"></div>
-      </div>
   <div class="panel set-acc" id="adminAiPanel" data-atab="settings" hidden>
         <div class="panel-title"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI (beta)</div>
         <div class="admin-sub" style="margin:0;">Only you see this. Paste the address of your AI helper (the Cloudflare Worker) and test it. Teachers see nothing of AI until a feature is switched on.</div>
@@ -4781,7 +4776,7 @@
       <div class="dscroll dbody">
         <div class="dcard">
           <div class="dfield-value">CATJEE Teach Desk</div>
-          <div class="dnote">Version 15.64 · updated 29 Dec 2026</div>
+          <div class="dnote">Version 15.67 · updated 29 Dec 2026</div>
           <p class="dtext" style="margin:10px 0 0;">A daily activity tracker built for CATJEE's teachers and admin team.</p>
         </div>
         <div class="dcard" style="display:flex; gap:10px; align-items:flex-start;">
@@ -10554,41 +10549,6 @@ The exam is removed everywhere: the Exams tab, its rooms and invigilation duties
       <div class="ro-hint">This heading is used on every PDF report made in the app.</div>`;
     el.querySelectorAll('[data-rl]').forEach((b) => b.addEventListener('click', async () => { const v = b.getAttribute('data-rl') === '1'; try { await state.db.doc('settings/institute').set({ repLogo: v }, { merge: true }); state.repLogo = v; renderRepLogoPanel(); showToast('Saved'); } catch (err) { flashOffline(err); } }));
   }
-  state.waLogo = 'admin';
-  const waLogoActive = () => { const m = state.waLogo || 'admin'; return m === 'all' || (m === 'admin' && !!state.canAdmin); };
-  async function waBannerFile(title) {
-    const im = repLogoImg(); if (!im) return null;
-    const W = 900, H = 270, S = 2; const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S; const x = cv.getContext('2d'); x.scale(S, S);
-    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
-    const lh = 116, lw = lh * im.naturalWidth / im.naturalHeight; x.drawImage(im, 34, (H - 6 - lh) / 2, lw, lh);
-    x.fillStyle = '#171717'; x.textBaseline = 'middle'; x.textAlign = 'center'; x.font = '700 44px Roboto, Arial, sans-serif';
-    x.fillText(title, 34 + lw + (W - 34 - lw) / 2 - 4, (H - 6) / 2 + 2, W - 34 - lw - 60);
-    x.fillStyle = '#F00200'; x.fillRect(0, H - 8, W, 8);
-    const blob = await new Promise((r) => cv.toBlob(r, 'image/png')); if (!blob) return null;
-    return new File([blob], 'CATJEE-' + title.replace(/\s+/g, '-') + '.png', { type: 'image/png' });
-  }
-  async function shareReportWithBanner(text, title, msgEl) {
-    try {
-      const file = await waBannerFile(title); if (!file || !navigator.canShare || !navigator.canShare({ files: [file] })) return false;
-      if (text.length <= 1000) { try { await navigator.share({ files: [file], text }); msgEl.textContent = ''; return true; } catch (err) { if (err && err.name === 'AbortError') { msgEl.textContent = ''; return true; } return false; } }
-      try { await navigator.share({ files: [file] }); } catch (err) { if (err && err.name === 'AbortError') { msgEl.textContent = ''; return true; } return false; }
-      msgEl.innerHTML = '<button type="button" class="btn-secondary" id="waSendText" style="border-color: var(--line); margin-top:8px;">Now send the report text</button>';
-      const b = document.getElementById('waSendText'); if (b) b.addEventListener('click', async () => { msgEl.textContent = ''; await shareReportText(text, msgEl); });
-      return true;
-    } catch (e) { return false; }
-  }
-  function renderWaLogoPanel() {
-    const el = document.getElementById('waLogoBody'); if (!el) return;
-    const m = state.waLogo || 'admin'; const lg = (document.querySelector('.brand .lockup-light') || {}).src || '';
-    const chip = (k, t) => `<button type="button" class="chip${m === k ? ' active' : ''}" data-wl="${k}">${t}</button>`;
-    el.innerHTML = `<div class="chips">${chip('off', 'Off')}${chip('admin', 'Only me (Admin)')}${chip('all', 'Everyone')}</div>
-      <div class="sv-tlbl" style="margin-top:12px;">Sample of the WhatsApp message</div>
-      <div style="background:#ECE5DD; border-radius:10px; padding:10px;"><div style="background:#D9FDD3; border-radius:10px; padding:5px; max-width:290px; margin-left:auto;">
-        ${m === 'off' ? '' : `<div style="background:#fff; border-radius:7px; overflow:hidden;"><div style="display:flex; align-items:center; gap:8px; padding:16px 10px 14px;">${lg ? `<img src="${lg}" alt="" style="height:38px; width:auto;">` : ''}<b style="flex:1; text-align:center; font-size:13px;">Daily Activity Report</b></div><div style="height:4px; background:#F00200;"></div></div>`}
-        <div style="font-size:11.5px; line-height:1.5; padding:6px 5px 2px; color:#111;">${m === 'off' ? '<b>DAILY ACTIVITY REPORT</b><br><br>' : ''}👤 <b>Faculty:</b> Sample Teacher<br>🎓 <b>Department:</b> Mathematics<br>📅 <b>Date:</b> Tuesday 29 December 2026<br>──────────<br>🕘 <b>ATTENDANCE</b><br>10:00 AM – 6:00 PM</div></div></div>
-      <div class="ro-hint">${m === 'off' ? 'The report goes as plain text, as before.' : m === 'admin' ? 'Only you get the logo for now. Other teachers still send plain text.' : 'Every teacher sends the report with the logo.'} The logo goes as a small picture with the report text under it. If the phone cannot share a picture, plain text is sent.</div>`;
-    el.querySelectorAll('[data-wl]').forEach((b) => b.addEventListener('click', async () => { const v = b.getAttribute('data-wl'); try { await state.db.doc('settings/institute').set({ waLogo: v }, { merge: true }); state.waLogo = v; renderWaLogoPanel(); try { renderAdminSetSummaries && renderAdminSetSummaries(); } catch (e) { /* ignore */ } showToast('Saved'); } catch (err) { flashOffline(err); } }));
-  }
   function remindText(kind, tid, ctx) {
     const hi = `${greetNow()} ${callName(tid)},`;
     if (kind === 'duty') { const when0 = ctx.date === todayStr() ? 'today' : `on ${dayHeading(ctx.date)}`; return `${hi} your invigilation duty for ${ctx.title}${ctx.times ? ' (' + ctx.times + ')' : ''} ${when0} is still not logged in Teach Desk. Please log it when you can. Thank you.`; }
@@ -11920,7 +11880,6 @@ document.querySelectorAll('[data-preview-principal]').forEach((b) => b.addEventL
     if (id === 'adminPeriodsPanel') return `${ttGroups().filter((g) => state.periodSets[g.key]).length}/${ttGroups().length} set`;
     if (id === 'adminMappingPanel') return `${Object.keys(state.teacherMap || {}).length} set`;
     if (id === 'adminRepLogoPanel') return state.repLogo === false ? 'No logo' : 'Logo on';
-    if (id === 'adminWaLogoPanel') return ({ off: 'Off', admin: 'Only me', all: 'Everyone' })[state.waLogo || 'admin'];
     if (id === 'adminRemindPanel') return pendCfg().days ? `History ${pendCfg().days} days` : 'History off';
     if (id === 'adminWeeklyOffPanel') return (state.weeklyOff || []).join(', ') || 'None';
     if (id === 'adminTeamPanel') { const ids = (state.adminTeacherIds || []).filter((u) => !isRemovedUid(u)); const c = ids.filter(isCoordUid).length; return `${ids.length - c} teacher${ids.length - c === 1 ? '' : 's'} · ${c} coordinator${c === 1 ? '' : 's'}`; }
@@ -18828,7 +18787,6 @@ document.getElementById('navReports').addEventListener('click', () => switchTab(
       const teacherName = (state.user && state.user.name) || 'Teacher';
       const text = buildWhatsAppReportText(date, results[0].classes, results[0].campus, teacherName, f);
       // A single day goes as a WhatsApp message (text), not a PDF.
-      if (waLogoActive()) { const done = await shareReportWithBanner(text.replace(/^\*DAILY ACTIVITY REPORT\*\n\n?/, ''), 'Daily Activity Report', msgEl); if (done) return; }
       await shareReportText(text, msgEl);
     } catch (err) {
       msgEl.textContent = 'Could not prepare the report. Please try again.';
@@ -21546,7 +21504,7 @@ document.getElementById('navReports').addEventListener('click', () => switchTab(
     unsubscribers.push(db.doc('settings/institute').onSnapshot((snap) => {
       const data = snap.data() || {};
       state.weeklyOff = Array.isArray(data.weeklyOff) ? data.weeklyOff : ['Sun']; state.holidays = Array.isArray(data.holidays) ? data.holidays : []; try { state.holidays.forEach((h) => bigImgFor(h)); } catch (e) { /* ignore */ } state.birthdays = Array.isArray(data.birthdays) ? data.birthdays : []; try { renderHolidayUi(); if (state.cal && document.getElementById('calRoot') && state.cal.mode === 'cal') calRender(); } catch (e) { /* ignore */ }
-      state.pendDays = [0, 7, 14, 30].indexOf(data.pendDays) !== -1 ? data.pendDays : 14; state.remNotice = data.remNotice !== false; state.repLogo = data.repLogo !== false; state.waLogo = ['off', 'admin', 'all'].indexOf(data.waLogo) !== -1 ? data.waLogo : 'admin'; try { renderWaLogoPanel(); } catch (e) { /* ignore */ } try { renderRemindPanel(); } catch (e) { /* ignore */ } try { renderRepLogoPanel(); } catch (e) { /* ignore */ }
+      state.pendDays = [0, 7, 14, 30].indexOf(data.pendDays) !== -1 ? data.pendDays : 14; state.remNotice = data.remNotice !== false; state.repLogo = data.repLogo !== false; try { renderRemindPanel(); } catch (e) { /* ignore */ } try { renderRepLogoPanel(); } catch (e) { /* ignore */ }
       renderWeeklyOffChips();
       if (state.tab === 'admin') renderAdmin();
     }, () => {}));
@@ -22141,7 +22099,7 @@ document.getElementById('navReports').addEventListener('click', () => switchTab(
   })();
   // Admin Settings: the same rows, in four small groups
   (function organiseAdminSettings() {
-    const order = [['People', ['adminTeamPanel', 'adminMappingPanel', 'adminReportOrderPanel', 'adminRolesPanel', 'adminContactPanel']], ['Schedule Setup', ['adminShiftsPanel', 'adminBatchPanel', 'adminPeriodsPanel', 'adminSubjectsPanel', 'adminRoomsPanel', 'adminWeeklyOffPanel', 'adminRemindPanel', 'adminRepLogoPanel', 'adminWaLogoPanel']], ['Test Setup', ['adminTestTypesPanel']], ['Lists', ['adminListActivityPanel', 'adminListCoordPanel', 'adminListDurPanel', 'adminListNotePanel', 'adminListCalPanel', 'adminListDbtPanel', 'adminListMatPanel', 'adminListDutyPanel', 'adminListReportsPanel']], ['Tools', ['adminPushPanel', 'adminCampusPanel', 'adminAiPanel', 'adminIconsPanel', 'adminPreviewPanel']]];
+    const order = [['People', ['adminTeamPanel', 'adminMappingPanel', 'adminReportOrderPanel', 'adminRolesPanel', 'adminContactPanel']], ['Schedule Setup', ['adminShiftsPanel', 'adminBatchPanel', 'adminPeriodsPanel', 'adminSubjectsPanel', 'adminRoomsPanel', 'adminWeeklyOffPanel', 'adminRemindPanel', 'adminRepLogoPanel']], ['Test Setup', ['adminTestTypesPanel']], ['Lists', ['adminListActivityPanel', 'adminListCoordPanel', 'adminListDurPanel', 'adminListNotePanel', 'adminListCalPanel', 'adminListDbtPanel', 'adminListMatPanel', 'adminListDutyPanel', 'adminListReportsPanel']], ['Tools', ['adminPushPanel', 'adminCampusPanel', 'adminAiPanel', 'adminIconsPanel', 'adminPreviewPanel']]];
     const first = document.getElementById('adminTeamPanel'); if (!first || !first.parentElement) return; const par = first.parentElement; const anchor = first.previousElementSibling; let ref = anchor ? anchor.nextSibling : par.firstChild; const labels = [];
     order.forEach(([t, ids]) => {
       const lb = document.createElement('div'); lb.className = 'set-grp-lbl'; lb.setAttribute('data-atab', 'settings'); lb.textContent = t; labels.push([lb, ids]); par.insertBefore(lb, ref);
@@ -22151,7 +22109,7 @@ document.getElementById('navReports').addEventListener('click', () => switchTab(
     new MutationObserver(() => { if (!busy) { busy = true; requestAnimationFrame(sync); } }).observe(par, { attributes: true, subtree: true, attributeFilter: ['hidden', 'style'] }); sync();
   })();
     // Admin Settings as tiles: every setting is its own tile under its group; a tap opens that setting as a page
-  const SET_GROUPS = [['People', 'st-g1', ['adminTeamPanel', 'adminMappingPanel', 'adminReportOrderPanel', 'adminRolesPanel', 'adminContactPanel']], ['Batches & Rooms', 'st-g2', ['adminShiftsPanel', 'adminBatchPanel', 'adminRoomsPanel']], ['Timings & Subjects', 'st-g3', ['adminPeriodsPanel', 'adminSubjectsPanel', 'adminWeeklyOffPanel', 'adminRemindPanel', 'adminRepLogoPanel', 'adminWaLogoPanel']], ['Test Setup', 'st-g4', ['adminTestTypesPanel']], ['Lists', 'st-g3', ['adminListActivityPanel', 'adminListCoordPanel', 'adminListDurPanel', 'adminListNotePanel', 'adminListCalPanel', 'adminListDbtPanel', 'adminListMatPanel', 'adminListDutyPanel', 'adminListReportsPanel']], ['Tools', 'st-g5', ['adminPushPanel', 'adminCampusPanel', 'adminAiPanel', 'adminIconsPanel', 'adminPreviewPanel']]];
+  const SET_GROUPS = [['People', 'st-g1', ['adminTeamPanel', 'adminMappingPanel', 'adminReportOrderPanel', 'adminRolesPanel', 'adminContactPanel']], ['Batches & Rooms', 'st-g2', ['adminShiftsPanel', 'adminBatchPanel', 'adminRoomsPanel']], ['Timings & Subjects', 'st-g3', ['adminPeriodsPanel', 'adminSubjectsPanel', 'adminWeeklyOffPanel', 'adminRemindPanel', 'adminRepLogoPanel']], ['Test Setup', 'st-g4', ['adminTestTypesPanel']], ['Lists', 'st-g3', ['adminListActivityPanel', 'adminListCoordPanel', 'adminListDurPanel', 'adminListNotePanel', 'adminListCalPanel', 'adminListDbtPanel', 'adminListMatPanel', 'adminListDutyPanel', 'adminListReportsPanel']], ['Tools', 'st-g5', ['adminPushPanel', 'adminCampusPanel', 'adminAiPanel', 'adminIconsPanel', 'adminPreviewPanel']]];
   function setPanelLabel(id) { const p = document.getElementById(id); const h = p && p.querySelector('.panel-title'); let t = ''; if (h) { const c = h.cloneNode(true); c.querySelectorAll('.set-sum, svg, .ico').forEach((x) => x.remove()); t = (c.textContent || '').replace(/\s+/g, ' ').trim(); } return t || ({ adminPreviewPanel: 'Preview as', adminAiPanel: 'AI (beta)', adminPushPanel: 'Phone notifications' })[id] || ''; }
   function setPanelHidden(id) { const el = document.getElementById(id); if (id === 'adminRolesPanel' && !state.isOwner) return true; { const pk = PANEL_PERM[id]; if (principalView() && !pk) return true; if (pk && (!state.canAdmin || state.previewCoord || state.previewPrincipal) && !can(pk)) return true; } return !el || el.hidden || el.style.display === 'none' || (document.body.classList.contains('coord-mode') && el.classList.contains('admin-only')); }
   function setsViewSync() { const v = document.getElementById('view-admin'); if (!v) return; const w = state.adminSetOpen ? '1' : '0'; if (v.getAttribute('data-spage') !== w) v.setAttribute('data-spage', w); }
