@@ -4781,7 +4781,7 @@
       <div class="dscroll dbody">
         <div class="dcard">
           <div class="dfield-value">CATJEE Teach Desk</div>
-          <div class="dnote">Version 15.63 · updated 29 Dec 2026</div>
+          <div class="dnote">Version 15.64 · updated 29 Dec 2026</div>
           <p class="dtext" style="margin:10px 0 0;">A daily activity tracker built for CATJEE's teachers and admin team.</p>
         </div>
         <div class="dcard" style="display:flex; gap:10px; align-items:flex-start;">
@@ -10558,12 +10558,12 @@ The exam is removed everywhere: the Exams tab, its rooms and invigilation duties
   const waLogoActive = () => { const m = state.waLogo || 'admin'; return m === 'all' || (m === 'admin' && !!state.canAdmin); };
   async function waBannerFile(title) {
     const im = repLogoImg(); if (!im) return null;
-    const W = 900, H = 132, S = 2; const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S; const x = cv.getContext('2d'); x.scale(S, S);
+    const W = 900, H = 270, S = 2; const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S; const x = cv.getContext('2d'); x.scale(S, S);
     x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
-    const lh = 78, lw = lh * im.naturalWidth / im.naturalHeight; x.drawImage(im, 30, (H - 6 - lh) / 2, lw, lh);
-    x.fillStyle = '#171717'; x.textBaseline = 'middle'; x.textAlign = 'center'; x.font = '700 42px Roboto, Arial, sans-serif';
-    x.fillText(title, 30 + lw + (W - 60 - lw) / 2, (H - 6) / 2 + 2, W - 60 - lw - 20);
-    x.fillStyle = '#F00200'; x.fillRect(0, H - 6, W, 6);
+    const lh = 116, lw = lh * im.naturalWidth / im.naturalHeight; x.drawImage(im, 34, (H - 6 - lh) / 2, lw, lh);
+    x.fillStyle = '#171717'; x.textBaseline = 'middle'; x.textAlign = 'center'; x.font = '700 44px Roboto, Arial, sans-serif';
+    x.fillText(title, 34 + lw + (W - 34 - lw) / 2 - 4, (H - 6) / 2 + 2, W - 34 - lw - 60);
+    x.fillStyle = '#F00200'; x.fillRect(0, H - 8, W, 8);
     const blob = await new Promise((r) => cv.toBlob(r, 'image/png')); if (!blob) return null;
     return new File([blob], 'CATJEE-' + title.replace(/\s+/g, '-') + '.png', { type: 'image/png' });
   }
@@ -10584,7 +10584,7 @@ The exam is removed everywhere: the Exams tab, its rooms and invigilation duties
     el.innerHTML = `<div class="chips">${chip('off', 'Off')}${chip('admin', 'Only me (Admin)')}${chip('all', 'Everyone')}</div>
       <div class="sv-tlbl" style="margin-top:12px;">Sample of the WhatsApp message</div>
       <div style="background:#ECE5DD; border-radius:10px; padding:10px;"><div style="background:#D9FDD3; border-radius:10px; padding:5px; max-width:290px; margin-left:auto;">
-        ${m === 'off' ? '' : `<div style="background:#fff; border-radius:7px; overflow:hidden;"><div style="display:flex; align-items:center; gap:8px; padding:7px 9px;">${lg ? `<img src="${lg}" alt="" style="height:24px; width:auto;">` : ''}<b style="flex:1; text-align:center; font-size:12px; margin-right:56px;">Daily Activity Report</b></div><div style="height:3px; background:#F00200;"></div><div style="height:10px;"></div></div>`}
+        ${m === 'off' ? '' : `<div style="background:#fff; border-radius:7px; overflow:hidden;"><div style="display:flex; align-items:center; gap:8px; padding:16px 10px 14px;">${lg ? `<img src="${lg}" alt="" style="height:38px; width:auto;">` : ''}<b style="flex:1; text-align:center; font-size:13px;">Daily Activity Report</b></div><div style="height:4px; background:#F00200;"></div></div>`}
         <div style="font-size:11.5px; line-height:1.5; padding:6px 5px 2px; color:#111;">${m === 'off' ? '<b>DAILY ACTIVITY REPORT</b><br><br>' : ''}👤 <b>Faculty:</b> Sample Teacher<br>🎓 <b>Department:</b> Mathematics<br>📅 <b>Date:</b> Tuesday 29 December 2026<br>──────────<br>🕘 <b>ATTENDANCE</b><br>10:00 AM – 6:00 PM</div></div></div>
       <div class="ro-hint">${m === 'off' ? 'The report goes as plain text, as before.' : m === 'admin' ? 'Only you get the logo for now. Other teachers still send plain text.' : 'Every teacher sends the report with the logo.'} The logo goes as a small picture with the report text under it. If the phone cannot share a picture, plain text is sent.</div>`;
     el.querySelectorAll('[data-wl]').forEach((b) => b.addEventListener('click', async () => { const v = b.getAttribute('data-wl'); try { await state.db.doc('settings/institute').set({ waLogo: v }, { merge: true }); state.waLogo = v; renderWaLogoPanel(); try { renderAdminSetSummaries && renderAdminSetSummaries(); } catch (e) { /* ignore */ } showToast('Saved'); } catch (err) { flashOffline(err); } }));
@@ -18828,7 +18828,7 @@ document.getElementById('navReports').addEventListener('click', () => switchTab(
       const teacherName = (state.user && state.user.name) || 'Teacher';
       const text = buildWhatsAppReportText(date, results[0].classes, results[0].campus, teacherName, f);
       // A single day goes as a WhatsApp message (text), not a PDF.
-      if (waLogoActive()) { const done = await shareReportWithBanner(text, 'Daily Activity Report', msgEl); if (done) return; }
+      if (waLogoActive()) { const done = await shareReportWithBanner(text.replace(/^\*DAILY ACTIVITY REPORT\*\n\n?/, ''), 'Daily Activity Report', msgEl); if (done) return; }
       await shareReportText(text, msgEl);
     } catch (err) {
       msgEl.textContent = 'Could not prepare the report. Please try again.';
